@@ -1,0 +1,794 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--font-sans)}
+.app{max-width:720px;margin:0 auto;padding:1rem 0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1rem}
+.topbar h1{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.topbar-sub{font-size:11px;color:var(--color-text-secondary)}.topbar-sub.ok{color:var(--color-text-success)}
+.tabs{display:flex;gap:4px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{padding:5px 13px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.tab.on{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary);font-weight:500}
+.sec{display:none}.sec.on{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fg label{font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select,.fg textarea{font-size:14px;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);width:100%}
+.btn{padding:7px 14px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);cursor:pointer;margin-right:6px;margin-bottom:4px}
+.btn-dark{background:var(--color-text-primary);color:var(--color-background-primary);border:none;font-weight:500}
+.btn-full{width:100%;display:block;text-align:center;margin-top:10px}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-danger{color:#A32D2D;border-color:var(--color-border-tertiary)}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1rem 0}
+.card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:12px 14px;margin-bottom:8px}
+.card-row{display:flex;justify-content:space-between;align-items:center}
+.card h3{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.card p{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.lbl{font-size:12px;color:var(--color-text-secondary)}
+.par-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:6px}
+.par-tbl th{padding:5px 8px;text-align:center;font-size:12px;font-weight:400;color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.par-tbl td{padding:4px 5px;text-align:center;border:0.5px solid var(--color-border-tertiary)}
+.par-tbl td.row-lbl{font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);text-align:left;padding-left:8px;font-weight:400}
+.par-tbl td.subtot{font-weight:500;color:var(--color-text-primary);background:var(--color-background-secondary)}
+.par-in{width:36px;text-align:center;font-size:13px;padding:3px;border:0.5px solid var(--color-border-secondary);border-radius:5px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.hole-hdr{display:grid;grid-template-columns:32px 50px 54px 54px 80px 1fr 80px;gap:5px;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.hole-hdr span{font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.3px}
+.hole-row{display:grid;grid-template-columns:32px 50px 54px 54px 80px 1fr 80px;gap:5px;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.ni{width:100%;text-align:center;font-size:14px;padding:4px 3px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.s-eagle{background:#E6F1FB;color:#042C53}.s-birdie{background:#EAF3DE;color:#173404}
+.s-par{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.s-bogey{background:#FAEEDA;color:#412402}.s-dbl{background:#FCEBEB;color:#501313}.s-bad{background:#FBEAF0;color:#4B1528}
+.tot-bar{display:flex;gap:16px;padding:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.tot-bar strong{color:var(--color-text-primary);font-weight:500}
+.hist-row{padding:10px 4px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;align-items:flex-start}
+.hist-score{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filter-bar select,.filter-bar input{font-size:13px;padding:5px 8px;border:0.5px solid var(--color-border-secondary);border-radius:7px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.io-st{font-size:12px;padding:6px 10px;border-radius:6px;margin-top:6px;display:none}
+.io-ok{background:var(--color-background-success);color:var(--color-text-success)}
+.io-err{background:var(--color-background-danger);color:var(--color-text-danger)}
+.asec{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden}
+.asec-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;user-select:none}
+.asec-head h3{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.asec-toggle{font-size:12px;color:var(--color-text-secondary)}
+.asec-body{padding:0 16px 14px}
+.asec-body.collapsed{display:none}
+.sg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.sc{background:var(--color-background-secondary);border-radius:8px;padding:10px 12px;text-align:center}
+.sc .v{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.sc .l{font-size:12px;color:var(--color-text-secondary)}
+.def-note{font-size:11px;color:var(--color-text-secondary);line-height:1.7;margin-top:8px;padding:8px 10px;background:var(--color-background-secondary);border-radius:6px}
+.on-table{width:100%;border-collapse:collapse;font-size:12px}
+.on-table th{padding:4px 6px;text-align:center;font-size:11px;font-weight:400;color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.on-table td{padding:4px 6px;text-align:center;border:0.5px solid var(--color-border-tertiary)}
+.h-label{font-size:11px;color:var(--color-text-secondary);text-align:left}
+.ohi{background:#EAF3DE;color:#173404;font-weight:500}.omid{background:#FAEEDA;color:#412402}.olo{background:#FCEBEB;color:#501313}
+.dist-stacked{display:flex;height:28px;border-radius:6px;overflow:hidden;margin-bottom:10px}
+.dist-seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.dist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.dist-grid-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.dist-card{border-radius:7px;padding:8px 6px;text-align:center}
+.dv{font-size:18px;font-weight:500}.dl{font-size:11px;margin-top:1px}.dc{font-size:11px;margin-top:1px}
+.dist-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.dist-leg-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-secondary)}
+.dist-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.clcard{padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rbar{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:6px 0}
+.rbar-seg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.af-bar{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);margin-bottom:12px}
+.af-bar select,.af-bar input{font-size:13px;padding:4px 8px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.fbadge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:12px;background:var(--color-background-info);color:var(--color-text-info);margin:2px}
+.confirm-wrap{display:none;background:rgba(0,0,0,.35);position:absolute;inset:0;z-index:50;align-items:flex-start;justify-content:center;padding-top:60px;min-height:200px}
+.confirm-wrap.open{display:flex}
+.confirm-box{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.25rem;max-width:340px;width:90%;border:0.5px solid var(--color-border-tertiary)}
+.shot-wrap{display:none;background:rgba(0,0,0,.35);position:absolute;inset:0;z-index:50;align-items:flex-start;justify-content:center;padding-top:40px;min-height:300px}
+.shot-wrap.open{display:flex}
+.shot-box{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.25rem;max-width:480px;width:95%;border:0.5px solid var(--color-border-tertiary)}
+.res-btn{padding:3px 9px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:5px;background:transparent;color:var(--color-text-secondary);cursor:pointer;margin-right:3px}
+.res-btn.sel-excellent{background:#EAF3DE;color:#173404;border-color:#3B6D11}
+.res-btn.sel-good{background:#E6F1FB;color:#042C53;border-color:#185FA5}
+.res-btn.sel-fair{background:#FAEEDA;color:#412402;border-color:#854F0B}
+.res-btn.sel-bad{background:#FCEBEB;color:#501313;border-color:#A32D2D}
+.play-form-wrap{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:12px}
+.smet-bar{display:flex;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:8px}
+.smet{text-align:center}
+.smet-l{font-size:11px;color:var(--color-text-secondary)}
+.smet-v{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.smet-s{font-size:11px;color:var(--color-text-secondary)}
+</style>
+
+<div style="position:relative">
+<div class="app">
+<div class="topbar">
+  <h1>⛳ Golf Score</h1>
+  <span class="topbar-sub" id="sv">読み込み中...</span>
+</div>
+<div class="tabs">
+  <button class="tab on" onclick="go('courses',this)">コース</button>
+  <button class="tab" onclick="go('clubs',this)">クラブ</button>
+  <button class="tab" onclick="go('play',this)">ラウンド</button>
+  <button class="tab" onclick="go('history',this)">履歴</button>
+  <button class="tab" onclick="go('analysis',this)">分析</button>
+  <button class="tab" onclick="go('data',this)">データ管理</button>
+</div>
+
+<div class="sec on" id="sec-courses">
+  <div id="course-list-wrap"></div>
+  <hr class="divider">
+  <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px" id="course-form-title">新しいコースを登録</div>
+  <div class="row2">
+    <div class="fg"><label>コース名</label><input type="text" id="cf-name" placeholder="例：賀茂GC"></div>
+    <div class="fg"><label>ホール数</label><select id="cf-holes" onchange="buildParTable()"><option value="9">9ホール</option><option value="18" selected>18ホール</option></select></div>
+  </div>
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px">各ホールのパーを設定</div>
+  <div id="par-table-wrap" style="overflow-x:auto;margin-bottom:10px"></div>
+  <button class="btn btn-dark btn-full" onclick="saveCourse()">保存</button>
+  <button class="btn btn-sm" id="cf-cancel" style="display:none;margin-top:6px" onclick="cancelCourseEdit()">キャンセル</button>
+</div>
+
+<div class="sec" id="sec-clubs">
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <input type="text" id="cl-input" placeholder="クラブ名を入力" style="flex:1;font-size:14px;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)">
+    <button class="btn btn-dark" onclick="addClub()">追加</button>
+  </div>
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px">一括追加（クリックで追加/削除）</div>
+  <div id="preset-area" style="margin-bottom:16px"></div>
+  <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">登録クラブ <span class="lbl" id="cl-count"></span></div>
+  <div id="club-list"></div>
+</div>
+
+<div class="sec" id="sec-play">
+  <div id="play-form-area">
+    <div class="play-form-wrap">
+      <div class="row2">
+        <div class="fg"><label>コース</label><select id="r-course"><option value="">— コースを先に登録 —</option></select></div>
+        <div class="fg"><label>プレー日</label><input type="date" id="r-date"></div>
+      </div>
+      <div class="fg"><label>メモ（任意）</label><textarea id="r-note" rows="2" placeholder="天気や体調など..."></textarea></div>
+      <button class="btn btn-dark btn-full" onclick="startRound()">ラウンド開始</button>
+    </div>
+  </div>
+  <div id="play-active-area" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div>
+        <div style="font-size:15px;font-weight:500;color:var(--color-text-primary)" id="active-course-name"></div>
+        <div style="font-size:12px;color:var(--color-text-secondary)" id="active-date"></div>
+      </div>
+      <div>
+        <button class="btn btn-dark btn-sm" onclick="finishRound()">完了・保存</button>
+        <button class="btn btn-sm btn-danger" onclick="cancelRound()">中断</button>
+      </div>
+    </div>
+    <div class="smet-bar" id="live-summary"></div>
+    <div class="hole-hdr"><span>H</span><span>Par</span><span>スコア</span><span>パット</span><span>FW</span><span>メモ</span><span>打席</span></div>
+    <div id="hole-rows"></div>
+  </div>
+</div>
+
+<div class="sec" id="sec-history">
+  <div class="filter-bar">
+    <select id="f-course" onchange="renderHist()"><option value="">全コース</option></select>
+    <select id="f-n" onchange="renderHist()"><option value="">全件</option><option value="5">直近5</option><option value="10">直近10</option><option value="20">直近20</option></select>
+    <input type="date" id="f-from" onchange="renderHist()">
+    <input type="date" id="f-to" onchange="renderHist()">
+    <button class="btn btn-sm" onclick="resetFilter()">リセット</button>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<div class="sec" id="sec-analysis">
+  <div class="af-bar">
+    <select id="af-course" onchange="renderAnalysis()"><option value="">全コース</option></select>
+    <select id="af-n" onchange="renderAnalysis()"><option value="">全件</option><option value="3">直近3</option><option value="5">直近5</option><option value="10">直近10</option></select>
+    <input type="date" id="af-from" onchange="renderAnalysis()" placeholder="開始日">
+    <input type="date" id="af-to" onchange="renderAnalysis()" placeholder="終了日">
+    <input type="number" id="af-smin" placeholder="最小スコア" style="width:90px" onchange="renderAnalysis()">
+    <input type="number" id="af-smax" placeholder="最大スコア" style="width:90px" onchange="renderAnalysis()">
+    <button class="btn btn-sm" onclick="resetAF()">リセット</button>
+  </div>
+  <div id="af-badges" style="margin-bottom:8px"></div>
+  <div id="anal-wrap"></div>
+</div>
+
+<div class="sec" id="sec-data">
+  <div class="card">
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">保存状況</div>
+    <div id="data-stats" style="font-size:13px;line-height:2;color:var(--color-text-secondary)"></div>
+  </div>
+  <div class="card">
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">バックアップ / 復元</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn btn-dark" onclick="showJSON()">JSONを表示</button>
+      <button class="btn" onclick="copyJSON()">コピー</button>
+    </div>
+    <div id="json-out" style="display:none;margin-bottom:12px">
+      <textarea id="json-text" readonly style="width:100%;height:130px;font-size:11px;font-family:var(--font-mono);padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:8px;background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical"></textarea>
+    </div>
+    <div style="font-size:13px;font-weight:500;margin-bottom:6px">JSONから復元</div>
+    <textarea id="json-import" placeholder="バックアップJSONを貼り付け..." style="width:100%;height:90px;font-size:11px;font-family:var(--font-mono);padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:8px;background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical;margin-bottom:6px"></textarea>
+    <button class="btn btn-dark" onclick="restoreJSON()">復元する</button>
+    <div id="restore-st" class="io-st"></div>
+  </div>
+  <div class="card">
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">CSVエクスポート</div>
+    <button class="btn" onclick="exportCSV('s')">サマリーCSV</button>
+    <button class="btn" onclick="exportCSV('d')">ホール別CSV</button>
+    <div id="csv-out" style="display:none;margin-top:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span class="lbl" id="csv-lbl"></span>
+        <button class="btn btn-sm" onclick="copyCSV()">コピー</button>
+      </div>
+      <textarea id="csv-text" readonly style="width:100%;height:110px;font-size:11px;font-family:var(--font-mono);padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:8px;background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical"></textarea>
+    </div>
+  </div>
+  <div class="card"><button class="btn btn-danger" onclick="clearAll()">全データを削除</button></div>
+</div>
+</div>
+
+<div class="confirm-wrap" id="conf-wrap">
+  <div class="confirm-box">
+    <div style="font-size:15px;font-weight:500;margin-bottom:8px" id="conf-msg"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn" onclick="closeConf()">キャンセル</button>
+      <button class="btn btn-dark" id="conf-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="shot-wrap" id="shot-wrap">
+  <div class="shot-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:15px;font-weight:500" id="shot-title">打席記録</div>
+      <button class="btn" onclick="closeShot()">閉じる</button>
+    </div>
+    <div id="shot-list"></div>
+    <button class="btn btn-dark" style="margin-top:10px" onclick="addShot()">+ 打席追加</button>
+  </div>
+</div>
+</div>
+
+<script>
+var SK='golf-app-data';
+var courses=[],clubs=[],rounds=[],seq=2000;
+var hd=[],editCourseId=null,editRoundId=null,shotHole=null,activeRound=null;
+var secCollapsed={};
+
+// クラブ名変換マップ（旧→新）
+var CLUB_RENAME={'1W(Dr)':'ドライバー','4i':'4I','5i':'5I','6i':'6I','7i':'7I','8i':'8I','9i':'9I'};
+
+var PRESETS=[
+  {g:'ウッド',c:['ドライバー','3W','5W','7W']},
+  {g:'UT',c:['3U','4U','5U','6U']},
+  {g:'アイアン',c:['4I','5I','6I','7I','8I','9I','PW']},
+  {g:'ウェッジ',c:['AW(52)','SW(56)','48','52','56','60']},
+  {g:'パター',c:['PT']},
+  {g:'その他',c:['その他']}
+];
+
+var DIST_CATS=[
+  {key:'eagle',label:'イーグル以下',short:'Eg',bg:'#E6F1FB',fg:'#042C53'},
+  {key:'birdie',label:'バーディ',short:'Bi',bg:'#EAF3DE',fg:'#173404'},
+  {key:'par',label:'パー',short:'Pa',bg:'#F1EFE8',fg:'#2C2C2A'},
+  {key:'bogey',label:'ボギー',short:'Bo',bg:'#FAEEDA',fg:'#412402'},
+  {key:'double',label:'ダブルボギー',short:'Db',bg:'#FCEBEB',fg:'#501313'},
+  {key:'triple',label:'トリプルボギー',short:'Tr',bg:'#FBEAF0',fg:'#4B1528'},
+  {key:'over',label:'それ以上',short:'+4',bg:'#D3D1C7',fg:'#2C2C2A'}
+];
+
+var RES_COLORS={
+  excellent:{bg:'#EAF3DE',fg:'#173404'},
+  good:{bg:'#E6F1FB',fg:'#042C53'},
+  fair:{bg:'#FAEEDA',fg:'#412402'},
+  bad:{bg:'#FCEBEB',fg:'#501313'}
+};
+
+async function load(){
+  setSV('読み込み中...',false);
+  try{
+    var r=await window.storage.get(SK);
+    if(r&&r.value){
+      var d=JSON.parse(r.value);
+      courses=d.courses||[];clubs=d.clubs||[];rounds=d.rounds||[];seq=d.seq||2000;
+      migrateClubNames();
+    }
+  }catch(e){}
+  init();setSV('保存済み',true);
+}
+
+// 読み込み時にクラブ名を一括変換
+function migrateClubNames(){
+  var changed=false;
+  // clubs配列を変換
+  clubs=clubs.map(function(name){
+    if(CLUB_RENAME[name]){changed=true;return CLUB_RENAME[name];}
+    return name;
+  });
+  // rounds内のshots.clubを変換
+  rounds.forEach(function(r){
+    r.data.forEach(function(h){
+      h.shots.forEach(function(s){
+        if(s.club&&CLUB_RENAME[s.club]){s.club=CLUB_RENAME[s.club];changed=true;}
+      });
+    });
+  });
+  if(changed){
+    window.storage.set(SK,JSON.stringify({courses:courses,clubs:clubs,rounds:rounds,seq:seq,at:new Date().toISOString()}));
+  }
+}
+
+async function save(){
+  setSV('保存中...',false);
+  try{await window.storage.set(SK,JSON.stringify({courses:courses,clubs:clubs,rounds:rounds,seq:seq,at:new Date().toISOString()}));setSV('保存済み',true);}
+  catch(e){setSV('保存エラー',false);}
+}
+
+function setSV(m,ok){var e=document.getElementById('sv');e.textContent=m;e.className='topbar-sub'+(ok?' ok':'');}
+
+function init(){
+  setDate();buildCourseSelects();buildParTable();renderPresets();
+  renderCourseList();renderClubList();renderHist();renderAnalysis();renderDataStats();
+}
+
+function setDate(){document.getElementById('r-date').value=new Date().toISOString().slice(0,10);}
+
+function go(t,btn){
+  document.querySelectorAll('.sec').forEach(function(e){e.classList.remove('on');});
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on');});
+  document.getElementById('sec-'+t).classList.add('on');if(btn)btn.classList.add('on');
+  if(t==='history')renderHist();if(t==='analysis')renderAnalysis();if(t==='data')renderDataStats();
+}
+
+function buildCourseSelects(){
+  var o='<option value="">— コースを先に登録 —</option>';
+  courses.forEach(function(c){o+='<option value="'+c.id+'">'+esc(c.name)+'</option>';});
+  document.getElementById('r-course').innerHTML=o;
+  var fc=document.getElementById('f-course');fc.innerHTML='<option value="">全コース</option>';
+  courses.forEach(function(c){fc.innerHTML+='<option value="'+c.id+'">'+esc(c.name)+'</option>';});
+  var afc=document.getElementById('af-course');afc.innerHTML='<option value="">全コース</option>';
+  courses.forEach(function(c){afc.innerHTML+='<option value="'+c.id+'">'+esc(c.name)+'</option>';});
+}
+
+function buildParTable(){
+  var n=parseInt(document.getElementById('cf-holes').value)||18;
+  var is18=(n===18);
+  var pars=[];
+  if(editCourseId){var ec=courses.find(function(c){return c.id===editCourseId;});if(ec)pars=ec.pars.slice();}
+
+  function makeHalf(start,end,label){
+    var h='<table class="par-tbl" style="margin-bottom:8px"><thead><tr><th style="text-align:left;padding-left:8px">'+label+'</th>';
+    for(var i=start;i<end;i++)h+='<th>H'+(i+1)+'</th>';
+    h+='<th>計</th></tr></thead><tbody><tr><td class="row-lbl">パー</td>';
+    for(var i=start;i<end;i++){
+      var v=pars[i]||4;
+      h+='<td><input class="par-in" id="pi-'+(i+1)+'" type="number" min="3" max="6" value="'+v+'" oninput="updateParTotals()"></td>';
+    }
+    h+='<td class="subtot" id="sub-'+(start===0?'front':'back')+'">-</td></tr></tbody></table>';
+    return h;
+  }
+
+  var html='';
+  if(is18){
+    html+=makeHalf(0,9,'前半');html+=makeHalf(9,18,'後半');
+    html+='<table class="par-tbl"><tbody><tr><td class="row-lbl" style="padding-left:8px">合計</td><td colspan="10" class="subtot" id="sub-total" style="text-align:center">-</td></tr></tbody></table>';
+  }else{
+    html+=makeHalf(0,n,'');
+    html+='<table class="par-tbl"><tbody><tr><td class="row-lbl" style="padding-left:8px">合計</td><td colspan="10" class="subtot" id="sub-total" style="text-align:center">-</td></tr></tbody></table>';
+  }
+  document.getElementById('par-table-wrap').innerHTML=html;
+  updateParTotals();
+}
+
+function updateParTotals(){
+  var n=parseInt(document.getElementById('cf-holes').value)||18;var is18=(n===18);
+  var frontSum=0,backSum=0;
+  for(var i=1;i<=n;i++){var el=document.getElementById('pi-'+i);var v=parseInt(el?el.value:4)||4;if(i<=9)frontSum+=v;else backSum+=v;}
+  if(is18){var fs=document.getElementById('sub-front');var bs=document.getElementById('sub-back');if(fs)fs.textContent=frontSum;if(bs)bs.textContent=backSum;var ts=document.getElementById('sub-total');if(ts)ts.textContent=frontSum+backSum;}
+  else{var ts=document.getElementById('sub-total');if(ts)ts.textContent=frontSum;}
+}
+
+function getParsFromForm(){
+  var n=parseInt(document.getElementById('cf-holes').value)||18;var pars=[];
+  for(var i=1;i<=n;i++){var el=document.getElementById('pi-'+i);pars.push(parseInt(el?el.value:4)||4);}
+  return pars;
+}
+
+function saveCourse(){
+  var name=document.getElementById('cf-name').value.trim();if(!name){alert('コース名を入力してください');return;}
+  var n=parseInt(document.getElementById('cf-holes').value)||18;var pars=getParsFromForm();
+  if(editCourseId){
+    var idx=courses.findIndex(function(c){return c.id===editCourseId;});
+    if(idx>=0)courses[idx]={id:editCourseId,name:name,holes:n,pars:pars};
+    editCourseId=null;document.getElementById('course-form-title').textContent='新しいコースを登録';document.getElementById('cf-cancel').style.display='none';
+  }else{courses.push({id:'c'+(seq++),name:name,holes:n,pars:pars});}
+  save();buildCourseSelects();renderCourseList();
+  document.getElementById('cf-name').value='';document.getElementById('cf-holes').value='18';buildParTable();
+}
+
+function cancelCourseEdit(){
+  editCourseId=null;document.getElementById('course-form-title').textContent='新しいコースを登録';document.getElementById('cf-cancel').style.display='none';
+  document.getElementById('cf-name').value='';document.getElementById('cf-holes').value='18';buildParTable();
+}
+
+function editCourse(cid){
+  var c=courses.find(function(x){return x.id===cid;});if(!c)return;
+  editCourseId=cid;document.getElementById('cf-name').value=c.name;document.getElementById('cf-holes').value=String(c.holes);
+  document.getElementById('course-form-title').textContent='コースを編集：'+c.name;document.getElementById('cf-cancel').style.display='inline';
+  buildParTable();document.querySelector('[onclick="go(\'courses\',this)"]').click();
+}
+
+function renderCourseList(){
+  if(!courses.length){document.getElementById('course-list-wrap').innerHTML='';return;}
+  var h='';
+  courses.forEach(function(c){
+    var ps=c.pars.reduce(function(a,b){return a+b;},0);
+    h+='<div class="card" style="margin-bottom:8px"><div class="card-row"><div><h3>'+esc(c.name)+'</h3><p>'+c.holes+'ホール　パー'+ps+'</p></div>';
+    h+='<div><button class="btn btn-sm" onclick="editCourse(\''+c.id+'\')">編集</button>';
+    h+='<button class="btn btn-sm btn-danger" onclick="deleteCourse(\''+c.id+'\')">削除</button></div></div></div>';
+  });
+  document.getElementById('course-list-wrap').innerHTML=h;
+}
+
+function deleteCourse(cid){confirm2('このコースを削除しますか？',function(){courses=courses.filter(function(c){return c.id!==cid;});save();buildCourseSelects();renderCourseList();});}
+
+function renderPresets(){
+  var h='';
+  PRESETS.forEach(function(g){
+    h+='<div style="margin-bottom:8px"><span class="lbl" style="margin-right:4px">'+g.g+'：</span>';
+    g.c.forEach(function(n){
+      var has=clubs.indexOf(n)>-1;
+      h+='<span onclick="togglePreset(\''+n+'\')" style="display:inline-block;padding:3px 9px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:6px;margin:2px;cursor:pointer;'+(has?'background:var(--color-background-secondary);color:var(--color-text-secondary);text-decoration:line-through':'background:var(--color-background-primary);color:var(--color-text-primary)')+'">'+esc(n)+'</span>';
+    });
+    h+='</div>';
+  });
+  document.getElementById('preset-area').innerHTML=h;
+}
+
+function togglePreset(name){var idx=clubs.indexOf(name);if(idx>-1)clubs.splice(idx,1);else clubs.push(name);save();renderPresets();renderClubList();}
+
+function addClub(){
+  var name=document.getElementById('cl-input').value.trim();if(!name)return;
+  if(clubs.indexOf(name)>-1){alert('すでに登録済みです');return;}
+  clubs.push(name);save();document.getElementById('cl-input').value='';renderPresets();renderClubList();
+}
+
+function renderClubList(){
+  document.getElementById('cl-count').textContent='('+clubs.length+'本)';
+  if(!clubs.length){document.getElementById('club-list').innerHTML='<div class="lbl">未登録</div>';return;}
+  var h='<div style="display:flex;flex-wrap:wrap;gap:6px">';
+  clubs.forEach(function(name){h+='<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:7px">'+esc(name)+'<span onclick="deleteClub(\''+name+'\')" style="cursor:pointer;color:var(--color-text-danger);font-size:12px;margin-left:2px">×</span></span>';});
+  h+='</div>';document.getElementById('club-list').innerHTML=h;
+}
+
+function deleteClub(name){clubs=clubs.filter(function(c){return c!==name;});save();renderPresets();renderClubList();}
+
+function startRound(){
+  var cid=document.getElementById('r-course').value;var date=document.getElementById('r-date').value;
+  if(!cid){alert('コースを選択してください');return;}if(!date){alert('日付を入力してください');return;}
+  var c=courses.find(function(x){return x.id==cid;});if(!c)return;
+  activeRound={id:'r'+(seq++),courseId:cid,courseName:c.name,date:date,note:document.getElementById('r-note').value,holes:c.holes,pars:c.pars.slice(),data:[]};
+  for(var i=0;i<c.holes;i++)activeRound.data.push({hole:i+1,score:null,putts:null,fairway:null,shots:[],memo:''});
+  document.getElementById('play-form-area').style.display='none';
+  document.getElementById('play-active-area').style.display='block';
+  document.getElementById('active-course-name').textContent=c.name;
+  document.getElementById('active-date').textContent=date+(activeRound.note?' / '+activeRound.note:'');
+  renderActiveHoles();updateLiveSummary();
+}
+
+function finishRound(){
+  var label=editRoundId?'変更を保存しますか？':'ラウンドを保存しますか？';
+  confirm2(label,function(){
+    if(editRoundId){var idx=rounds.findIndex(function(r){return r.id===editRoundId;});if(idx>=0)rounds[idx]=JSON.parse(JSON.stringify(activeRound));editRoundId=null;}
+    else{rounds.push(activeRound);rounds.sort(function(a,b){return b.date.localeCompare(a.date);});}
+    save();activeRound=null;
+    document.getElementById('play-form-area').style.display='block';
+    document.getElementById('play-active-area').style.display='none';
+    document.getElementById('r-note').value='';
+    go('history',document.querySelectorAll('.tab')[3]);
+  });
+}
+
+function cancelRound(){
+  confirm2(editRoundId?'編集を中断しますか？':'中断しますか？',function(){
+    editRoundId=null;activeRound=null;
+    document.getElementById('play-form-area').style.display='block';
+    document.getElementById('play-active-area').style.display='none';
+  });
+}
+
+function getPars(c){return c.pars||Array(c.holes).fill(4);}
+
+function renderActiveHoles(){
+  var pars=activeRound.pars;var h='';
+  activeRound.data.forEach(function(hole,i){
+    var par=pars[i]||4;var sc=hole.score!==null?hole.score:'';var pt=hole.putts!==null?hole.putts:'';
+    var scls=scoreCls(hole.score,par);
+    var fwOpts=['◎','○','△','✕','左','右','OB','なし'].map(function(v){return'<option value="'+v+'"'+(hole.fairway===v?' selected':'')+'>'+v+'</option>';}).join('');
+    h+='<div class="hole-row">';
+    h+='<span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">'+hole.hole+'</span>';
+    h+='<span style="font-size:13px;text-align:center;color:var(--color-text-secondary)">'+par+'</span>';
+    h+='<input class="ni '+scls+'" type="number" min="1" max="20" value="'+sc+'" placeholder="-" oninput="onActiveScore('+i+','+par+')">';
+    h+='<input class="ni" type="number" min="0" max="10" value="'+pt+'" placeholder="-" oninput="onActivePutt('+i+')">';
+    h+='<select style="font-size:12px;padding:3px 2px;border:0.5px solid var(--color-border-secondary);border-radius:5px;background:var(--color-background-primary);color:var(--color-text-primary);width:100%" onchange="onActiveFW('+i+')"><option value="">-</option>'+fwOpts+'</select>';
+    h+='<input type="text" value="'+esc(hole.memo||'')+'" placeholder="メモ" style="width:100%;font-size:12px;padding:4px 6px;border:0.5px solid var(--color-border-secondary);border-radius:5px;background:var(--color-background-primary);color:var(--color-text-primary)" oninput="onActiveMemo('+i+')">';
+    h+='<button class="btn btn-sm" style="white-space:nowrap;padding:2px 6px" onclick="openShot('+i+')">記録('+hole.shots.length+')</button>';
+    h+='</div>';
+  });
+  document.getElementById('hole-rows').innerHTML=h;
+}
+
+function scoreCls(s,par){
+  if(s===null||s===undefined||s==='')return '';var d=s-par;
+  if(d<=-2)return 's-eagle';if(d===-1)return 's-birdie';if(d===0)return 's-par';
+  if(d===1)return 's-bogey';if(d===2)return 's-dbl';return 's-bad';
+}
+
+function onActiveScore(i,par){
+  var rows=document.querySelectorAll('.hole-row');var inp=rows[i].querySelectorAll('input[type="number"]')[0];
+  var v=parseInt(inp.value);activeRound.data[i].score=isNaN(v)?null:v;
+  inp.className='ni '+scoreCls(activeRound.data[i].score,par);updateLiveSummary();
+}
+function onActivePutt(i){
+  var rows=document.querySelectorAll('.hole-row');
+  activeRound.data[i].putts=rows[i].querySelectorAll('input[type="number"]')[1].value===''?null:parseInt(rows[i].querySelectorAll('input[type="number"]')[1].value);
+  updateLiveSummary();
+}
+function onActiveFW(i){var rows=document.querySelectorAll('.hole-row');activeRound.data[i].fairway=rows[i].querySelector('select').value||null;}
+function onActiveMemo(i){var rows=document.querySelectorAll('.hole-row');activeRound.data[i].memo=rows[i].querySelectorAll('input[type="text"]')[0].value;}
+
+function updateLiveSummary(){
+  if(!activeRound)return;
+  var pars=activeRound.pars;var is18=(activeRound.holes===18);
+  var tot=0,par=0,hs=false;
+  activeRound.data.forEach(function(h,i){par+=pars[i]||4;if(h.score!==null){tot+=h.score;hs=true;}});
+  var diff=hs?tot-par:null;var html='';
+  if(is18){
+    var out=activeRound.data.slice(0,9).reduce(function(a,h){return a+(h.score||0);},0);
+    var inn=activeRound.data.slice(9).reduce(function(a,h){return a+(h.score||0);},0);
+    var op=pars.slice(0,9).reduce(function(a,b){return a+b;},0);var ip=pars.slice(9).reduce(function(a,b){return a+b;},0);
+    html+='<div class="smet"><div class="smet-l">前半OUT</div><div class="smet-v">'+out+'</div><div class="smet-s">'+(out?fmt(out-op)+' vs Par':'—')+'</div></div>';
+    html+='<div class="smet"><div class="smet-l">後半IN</div><div class="smet-v">'+inn+'</div><div class="smet-s">'+(inn?fmt(inn-ip)+' vs Par':'—')+'</div></div>';
+  }
+  html+='<div class="smet"><div class="smet-l">合計</div><div class="smet-v">'+(hs?tot:'—')+'</div><div class="smet-s">'+(diff!==null?fmt(diff)+' vs Par':'—')+'</div></div>';
+  document.getElementById('live-summary').innerHTML=html;
+}
+
+function fmt(d){return d===0?'E':d>0?'+'+d:''+d;}
+
+function editRoundFunc(rid){
+  var r=rounds.find(function(x){return x.id===rid;});if(!r)return;
+  editRoundId=rid;activeRound=JSON.parse(JSON.stringify(r));
+  document.getElementById('play-form-area').style.display='none';
+  document.getElementById('play-active-area').style.display='block';
+  document.getElementById('active-course-name').textContent=r.courseName+' （編集中）';
+  document.getElementById('active-date').textContent=r.date+(r.note?' / '+r.note:'');
+  renderActiveHoles();updateLiveSummary();
+  document.querySelectorAll('.sec').forEach(function(e){e.classList.remove('on');});
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on');});
+  document.getElementById('sec-play').classList.add('on');document.querySelectorAll('.tab')[2].classList.add('on');
+}
+
+function deleteRound(rid){confirm2('このラウンドを削除しますか？',function(){rounds=rounds.filter(function(r){return r.id!==rid;});save();renderHist();});}
+
+function renderHist(){
+  var cid=document.getElementById('f-course').value;var n=document.getElementById('f-n').value;
+  var from=document.getElementById('f-from').value;var to=document.getElementById('f-to').value;
+  var list=rounds.filter(function(r){
+    if(cid&&r.courseId!==cid)return false;if(from&&r.date<from)return false;if(to&&r.date>to)return false;return true;
+  });
+  if(n)list=list.slice(0,parseInt(n));
+  if(!list.length){document.getElementById('hist-list').innerHTML='<div class="lbl" style="padding:12px 0">ラウンドなし</div>';return;}
+  var h='';
+  list.forEach(function(r){
+    var pars=r.pars||[];var tot=0,par=0,putt=0,hp=false;
+    r.data.forEach(function(d,i){tot+=d.score||0;par+=pars[i]||4;if(d.putts!==null&&d.putts!==undefined){putt+=d.putts;hp=true;}});
+    var diff=tot-par;var out=r.data.slice(0,9).reduce(function(a,d){return a+(d.score||0);},0);var inn=r.data.slice(9).reduce(function(a,d){return a+(d.score||0);},0);
+    h+='<div class="hist-row"><div><div style="font-size:12px;color:var(--color-text-secondary)">'+r.date+(r.note?' / '+esc(r.note):'')+'</div>';
+    h+='<div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">'+esc(r.courseName)+'</div>';
+    h+='<div class="lbl" style="margin-top:2px">'+(r.holes===18?'前半 '+out+' / 後半 '+inn+'　':'')+(hp?'パット: '+putt:'')+'</div></div>';
+    h+='<div style="text-align:right"><div class="hist-score">'+tot+'</div>';
+    h+='<div style="font-size:13px;font-weight:500;color:var(--color-text-'+(diff<0?'success':diff===0?'secondary':'danger')+')">('+(diff>=0?'+':'')+diff+')</div>';
+    h+='<div style="margin-top:6px"><button class="btn btn-sm" onclick="editRoundFunc(\''+r.id+'\')">編集</button>';
+    h+='<button class="btn btn-sm btn-danger" onclick="deleteRound(\''+r.id+'\')">削除</button></div></div></div>';
+  });
+  document.getElementById('hist-list').innerHTML=h;
+}
+
+function resetFilter(){
+  document.getElementById('f-course').value='';document.getElementById('f-n').value='';
+  document.getElementById('f-from').value='';document.getElementById('f-to').value='';renderHist();
+}
+
+function getFilteredRounds(){
+  var cid=document.getElementById('af-course').value;var n=document.getElementById('af-n').value;
+  var from=document.getElementById('af-from').value;var to=document.getElementById('af-to').value;
+  var smin=document.getElementById('af-smin').value;var smax=document.getElementById('af-smax').value;
+  var list=rounds.filter(function(r){
+    if(cid&&r.courseId!==cid)return false;if(from&&r.date<from)return false;if(to&&r.date>to)return false;
+    if(smin||smax){var tot=r.data.reduce(function(a,d){return a+(d.score||0);},0);if(smin&&tot<parseInt(smin))return false;if(smax&&tot>parseInt(smax))return false;}
+    return true;
+  });
+  if(n)list=list.slice(0,parseInt(n));
+  var badges='';
+  if(cid){var c=courses.find(function(x){return x.id===cid;});badges+='<span class="fbadge">'+esc(c?c.name:cid)+'</span>';}
+  if(n)badges+='<span class="fbadge">直近'+n+'試合</span>';
+  if(from)badges+='<span class="fbadge">'+from+' 以降</span>';if(to)badges+='<span class="fbadge">'+to+' まで</span>';
+  if(smin)badges+='<span class="fbadge">'+smin+'以上</span>';if(smax)badges+='<span class="fbadge">'+smax+'以下</span>';
+  document.getElementById('af-badges').innerHTML=badges;return list;
+}
+
+function resetAF(){['af-course','af-n','af-from','af-to','af-smin','af-smax'].forEach(function(id){document.getElementById(id).value='';});renderAnalysis();}
+
+function toggleSec(key){
+  secCollapsed[key]=!secCollapsed[key];
+  document.getElementById('asec-body-'+key).className='asec-body'+(secCollapsed[key]?' collapsed':'');
+  document.getElementById('asec-tog-'+key).textContent=secCollapsed[key]?'▶ 展開':'▼ 折りたたむ';
+}
+
+function secHTML(key,title,content,defCol){
+  if(secCollapsed[key]===undefined)secCollapsed[key]=defCol||false;var col=secCollapsed[key];
+  return'<div class="asec"><div class="asec-head" onclick="toggleSec(\''+key+'\')"><h3>'+title+'</h3><span class="asec-toggle" id="asec-tog-'+key+'">'+(col?'▶ 展開':'▼ 折りたたむ')+'</span></div><div class="asec-body'+(col?' collapsed':'')+'" id="asec-body-'+key+'">'+content+'</div></div>';
+}
+
+function isParOn(h,par){return h.putts!==null&&(h.score-h.putts)<=(par-2);}
+function isBogeyOn(h,par){return h.putts!==null&&(h.score-h.putts)<=(par-1);}
+function isDbogeyOn(h,par){return h.putts!==null&&(h.score-h.putts)<=par;}
+
+function onRates(r){
+  var pars=r.pars||[];var valid=r.data.filter(function(h){return h.putts!==null;});var n=valid.length||1;
+  return{
+    po:Math.round(valid.filter(function(h){return isParOn(h,(pars[r.data.indexOf(h)]||4));}).length/n*100),
+    bo:Math.round(valid.filter(function(h){return isBogeyOn(h,(pars[r.data.indexOf(h)]||4));}).length/n*100),
+    dbo:Math.round(valid.filter(function(h){return isDbogeyOn(h,(pars[r.data.indexOf(h)]||4));}).length/n*100)
+  };
+}
+
+function calcDist(rs){
+  var c={eagle:0,birdie:0,par:0,bogey:0,double:0,triple:0,over:0,total:0};
+  rs.forEach(function(r){r.data.forEach(function(h,i){if(h.score===null)return;var d=h.score-(r.pars[i]||4);c.total++;if(d<=-2)c.eagle++;else if(d===-1)c.birdie++;else if(d===0)c.par++;else if(d===1)c.bogey++;else if(d===2)c.double++;else if(d===3)c.triple++;else c.over++;});});
+  return c;
+}
+
+function distHTML(rs){
+  var c=calcDist(rs);var n=c.total||1;
+  var stacked=DIST_CATS.map(function(cat){var pct=Math.round(c[cat.key]/n*100);if(pct===0)return'';return'<div class="dist-seg" style="width:'+pct+'%;background:'+cat.bg+';color:'+cat.fg+'" title="'+cat.label+' '+pct+'%">'+(pct>=7?cat.short:'')+'</div>';}).join('');
+  var top4=DIST_CATS.slice(0,4);var bot3=DIST_CATS.slice(4);
+  var makeCard=function(cat){var cnt=c[cat.key];var pct=Math.round(cnt/n*100);return'<div class="dist-card" style="background:'+cat.bg+'"><div class="dv" style="color:'+cat.fg+'">'+pct+'%</div><div class="dl" style="color:'+cat.fg+'">'+cat.label+'</div><div class="dc" style="color:'+cat.fg+'">'+cnt+'回</div></div>';};
+  var legend=DIST_CATS.map(function(cat){return'<span class="dist-leg-item"><span class="dist-dot" style="background:'+cat.bg+'"></span>'+cat.label+'</span>';}).join('');
+  return'<div class="dist-stacked">'+stacked+'</div><div class="dist-grid">'+top4.map(makeCard).join('')+'</div><div class="dist-grid-bottom">'+bot3.map(makeCard).join('')+'</div><div class="dist-legend">'+legend+'</div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:6px">集計ホール数：'+n+'ホール</div>';
+}
+
+function renderAnalysis(){
+  var el=document.getElementById('anal-wrap');var rs=getFilteredRounds();
+  if(!rs.length){el.innerHTML='<div class="lbl" style="padding:16px 0">該当するラウンドがありません</div>';return;}
+  var allH=[];rs.forEach(function(r){r.data.forEach(function(h){if(h.putts!==null&&h.putts>=0)allH.push({h:h,par:(r.pars||[])[h.hole-1]||4});});});
+  var n=allH.length||1;
+  var tPO=allH.filter(function(x){return isParOn(x.h,x.par);}).length;
+  var tBO=allH.filter(function(x){return isBogeyOn(x.h,x.par);}).length;
+  var tDBO=allH.filter(function(x){return isDbogeyOn(x.h,x.par);}).length;
+  var defNote='<div class="def-note">計算方法：グリーン到達打数 = スコア − パット数<br>パーオン：≤ Par−2　／　ボギーオン：≤ Par−1　／　ダブルボギーオン：≤ Par<br>パット数記録ありのホールのみ集計（対象：'+n+'ホール）</div>';
+  var summaryHTML='<div class="sg3"><div class="sc"><div class="v">'+Math.round(tPO/n*100)+'%</div><div class="l">パーオン率</div></div><div class="sc"><div class="v">'+Math.round(tBO/n*100)+'%</div><div class="l">ボギーオン率</div></div><div class="sc"><div class="v">'+Math.round(tDBO/n*100)+'%</div><div class="l">ダブルボギーオン率</div></div></div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">対象：<strong style="color:var(--color-text-primary)">'+rs.length+'ラウンド</strong></div>'+defNote;
+  var rrows=rs.map(function(r){
+    var on=onRates(r);var total=r.data.reduce(function(a,h){return a+(h.score||0);},0);
+    var par=(r.pars||[]).reduce(function(a,b){return a+b;},0);var diff=total-par;var ds=diff===0?'E':diff>0?'+'+diff:''+diff;
+    return'<tr><td style="text-align:left;padding:5px 6px;font-size:12px;color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary)">'+r.date+'<br><span style="font-size:11px;color:var(--color-text-secondary)">'+esc(r.courseName)+'</span></td><td style="text-align:center;padding:5px;font-size:13px;font-weight:500;border:0.5px solid var(--color-border-tertiary)">'+total+' ('+ds+')</td><td class="'+(on.po>=50?'ohi':on.po>=30?'omid':'olo')+'" style="padding:5px;border:0.5px solid var(--color-border-tertiary)">'+on.po+'%</td><td class="'+(on.bo>=70?'ohi':on.bo>=50?'omid':'olo')+'" style="padding:5px;border:0.5px solid var(--color-border-tertiary)">'+on.bo+'%</td><td class="'+(on.dbo>=85?'ohi':on.dbo>=70?'omid':'olo')+'" style="padding:5px;border:0.5px solid var(--color-border-tertiary)">'+on.dbo+'%</td></tr>';
+  }).join('');
+  var roundHTML='<div style="overflow-x:auto"><table class="on-table"><thead><tr><th style="text-align:left;min-width:100px">日付/コース</th><th>スコア</th><th>パーオン</th><th>ボギーオン</th><th>Dボギーオン</th></tr></thead><tbody>'+rrows+'</tbody></table></div>';
+  var cGroups={};
+  rs.forEach(function(r){if(!cGroups[r.courseId])cGroups[r.courseId]={name:r.courseName,pars:r.pars||[],holes:r.holes||18,rs:[]};cGroups[r.courseId].rs.push(r);});
+  var holeSecs='';
+  Object.keys(cGroups).forEach(function(cid){
+    var cg=cGroups[cid];
+    function halfTable(start,end,label){
+      var h='<div style="font-size:12px;color:var(--color-text-secondary);margin:8px 0 4px">'+label+'</div><div style="overflow-x:auto"><table class="on-table"><thead><tr><th style="text-align:left;padding-left:6px;min-width:80px">指標</th>';
+      for(var i=start;i<end;i++)h+='<th>H'+(i+1)+'</th>';
+      h+='</tr></thead><tbody>';
+      var avgRow='<tr><td class="h-label" style="text-align:left;padding-left:6px">平均</td>';
+      var poRow='<tr><td class="h-label" style="text-align:left;padding-left:6px">パーオン率</td>';
+      var boRow='<tr><td class="h-label" style="text-align:left;padding-left:6px">ボギーオン率</td>';
+      for(var i=start;i<end;i++){
+        var hData=cg.rs.map(function(r){return r.data[i];}).filter(function(d){return d&&d.score!==null;});
+        var hn=hData.length||1;var par=cg.pars[i]||4;
+        var avg=hData.length?(Math.round(hData.reduce(function(a,d){return a+d.score;},0)/hData.length*10)/10):'-';
+        var poN=hData.filter(function(d){return d.putts!==null&&(d.score-d.putts)<=(par-2);}).length;
+        var boN=hData.filter(function(d){return d.putts!==null&&(d.score-d.putts)<=(par-1);}).length;
+        var po=hData.length?Math.round(poN/hn*100):0;var bo=hData.length?Math.round(boN/hn*100):0;
+        avgRow+='<td>'+avg+'</td>';
+        poRow+='<td class="'+(po>=50?'ohi':po>=30?'omid':'olo')+'">'+po+'%</td>';
+        boRow+='<td class="'+(bo>=70?'ohi':bo>=50?'omid':'olo')+'">'+bo+'%</td>';
+      }
+      h+=avgRow+'</tr>'+poRow+'</tr>'+boRow+'</tr></tbody></table></div>';return h;
+    }
+    var mid=Math.floor(cg.holes/2);
+    holeSecs+=secHTML('hole-'+cid,'ホール別オングリーン率 / '+esc(cg.name),halfTable(0,mid,'前半')+(cg.holes>9?halfTable(mid,cg.holes,'後半'):''),true);
+  });
+  var cstats={};
+  rs.forEach(function(r){r.data.forEach(function(d){d.shots.forEach(function(s){if(!s.club)return;if(!cstats[s.club])cstats[s.club]={excellent:0,good:0,fair:0,bad:0,tot:0};cstats[s.club].tot++;if(s.result&&cstats[s.club][s.result]!==undefined)cstats[s.club][s.result]++;});});});
+  var ck=Object.keys(cstats).sort(function(a,b){return cstats[b].tot-cstats[a].tot;});
+  var clHTML=!ck.length?'<div class="lbl">打席データなし</div>':ck.map(function(club){
+    var v=cstats[club];var tot=v.tot||1;var gr=Math.round((v.excellent+v.good)/tot*100);
+    var segs=['excellent','good','fair','bad'].map(function(k){var pct=Math.round(v[k]/tot*100);return pct>0?'<div class="rbar-seg" style="width:'+pct+'%;background:'+RES_COLORS[k].bg+';color:'+RES_COLORS[k].fg+'">'+(pct>=12?{excellent:'◎',good:'○',fair:'△',bad:'✕'}[k]:'')+'</div>':''}).join('');
+    var leg=['excellent','good','fair','bad'].map(function(k){return v[k]>0?'<span style="display:flex;align-items:center;gap:3px;font-size:11px;color:var(--color-text-secondary)"><span style="width:8px;height:8px;border-radius:50%;background:'+RES_COLORS[k].bg+';display:inline-block"></span>'+{excellent:'◎最高',good:'○良',fair:'△普通',bad:'✕ミス'}[k]+' '+v[k]+'回</span>':''}).join('');
+    return'<div class="clcard"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">'+esc(club)+'</div><div style="font-size:12px;color:var(--color-text-secondary)">'+v.tot+'打　◎○率 <strong style="color:var(--color-text-primary)">'+gr+'%</strong></div></div><div class="rbar">'+segs+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:3px">'+leg+'</div></div>';
+  }).join('');
+  el.innerHTML=secHTML('summary','全体オングリーン率',summaryHTML,false)+secHTML('rounds','ラウンド別オングリーン率',roundHTML,false)+holeSecs+secHTML('dist','スコア分布',distHTML(rs),false)+secHTML('clubs','クラブ別評価',clHTML,false);
+}
+
+function renderDataStats(){
+  var shots=rounds.reduce(function(a,r){return a+r.data.reduce(function(b,d){return b+d.shots.length;},0);},0);
+  document.getElementById('data-stats').innerHTML='ストレージキー：<strong style="color:var(--color-text-primary)">'+SK+'</strong>（固定）<br>ラウンド：<strong style="color:var(--color-text-primary)">'+rounds.length+'件</strong>　コース：<strong style="color:var(--color-text-primary)">'+courses.length+'件</strong>　クラブ：<strong style="color:var(--color-text-primary)">'+clubs.length+'本</strong>　打席：<strong style="color:var(--color-text-primary)">'+shots+'打</strong>';
+}
+
+function showJSON(){var d={version:1,exportedAt:new Date().toISOString(),courses:courses,clubs:clubs,rounds:rounds,seq:seq};document.getElementById('json-text').value=JSON.stringify(d,null,2);document.getElementById('json-out').style.display='block';}
+function copyJSON(){showJSON();var el=document.getElementById('json-text');el.select();try{document.execCommand('copy');alert('コピーしました！');}catch(e){}}
+function restoreJSON(){
+  var txt=document.getElementById('json-import').value.trim();if(!txt){alert('JSONを貼り付けてください');return;}
+  try{
+    var s=txt.indexOf('{'),e=txt.lastIndexOf('}');if(s>-1&&e>-1)txt=txt.substring(s,e+1);
+    var d=JSON.parse(txt);if(!Array.isArray(d.rounds))throw new Error('rounds が見つかりません');
+    confirm2('現在のデータを上書きして復元しますか？',function(){
+      courses=d.courses||[];clubs=d.clubs||[];rounds=d.rounds||[];seq=d.seq||2000;
+      migrateClubNames();
+      save();init();
+      var el=document.getElementById('restore-st');el.style.display='block';el.className='io-st io-ok';
+      el.textContent='復元完了：'+rounds.length+'ラウンド / '+courses.length+'コース / '+clubs.length+'クラブ';
+      document.getElementById('json-import').value='';
+    });
+  }catch(e){var el=document.getElementById('restore-st');el.style.display='block';el.className='io-st io-err';el.textContent='エラー：'+e.message;}
+}
+
+function exportCSV(type){
+  var rows=[];
+  if(type==='s'){
+    rows.push(['日付','コース','ホール数','合計','Par','差','前半','後半','パット','メモ']);
+    rounds.forEach(function(r){
+      var pars=r.pars||[];var tot=0,par=0,putt=0,h1=0,h2=0,hp=false;var mid=Math.floor(r.data.length/2);
+      r.data.forEach(function(d,i){tot+=d.score||0;par+=pars[i]||4;if(d.putts!==null&&d.putts!==undefined){putt+=d.putts;hp=true;}if(i<mid)h1+=d.score||0;else h2+=d.score||0;});
+      rows.push([r.date,r.courseName,r.data.length,tot,par,tot-par,h1,h2,hp?putt:'',r.note||'']);
+    });
+  }else{
+    rows.push(['日付','コース','H','Par','スコア','差','パット','FW','メモ']);
+    rounds.forEach(function(r){var pars=r.pars||[];r.data.forEach(function(d,i){var par=pars[i]||4;rows.push([r.date,r.courseName,d.hole,par,d.score!==null?d.score:'',d.score!==null?d.score-par:'',d.putts!==null?d.putts:'',d.fairway||'',d.memo||'']);});});
+  }
+  var csv=rows.map(function(r){return r.map(function(v){var s=String(v);return(s.includes(',')||s.includes('"'))?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');}).join('\n');
+  document.getElementById('csv-text').value=csv;document.getElementById('csv-lbl').textContent=type==='s'?'サマリーCSV':'ホール別CSV';document.getElementById('csv-out').style.display='block';
+}
+function copyCSV(){var el=document.getElementById('csv-text');el.select();try{document.execCommand('copy');alert('コピーしました！');}catch(e){}}
+
+function clearAll(){confirm2('全データを削除しますか？この操作は取り消せません。',function(){courses=[];clubs=[];rounds=[];seq=2000;save();init();});}
+
+function confirm2(msg,cb){document.getElementById('conf-msg').textContent=msg;document.getElementById('conf-ok').onclick=function(){closeConf();cb();};document.getElementById('conf-wrap').classList.add('open');}
+function closeConf(){document.getElementById('conf-wrap').classList.remove('open');}
+
+function openShot(i){
+  if(!activeRound)return;
+  shotHole=i;document.getElementById('shot-title').textContent=activeRound.data[i].hole+'番ホール 打席記録';renderShotList();document.getElementById('shot-wrap').classList.add('open');
+}
+function closeShot(){document.getElementById('shot-wrap').classList.remove('open');if(activeRound)renderActiveHoles();}
+
+function renderShotList(){
+  var shots=activeRound.data[shotHole].shots;
+  var cOpts=clubs.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
+  var h='';
+  if(!shots.length)h='<div class="lbl" style="padding:6px 0">まだ打席なし</div>';
+  shots.forEach(function(s,i){
+    var selOpt=cOpts.replace('value="'+esc(s.club||'')+'"','value="'+esc(s.club||'')+'" selected');
+    h+='<div style="display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);flex-wrap:wrap">';
+    h+='<span class="lbl" style="min-width:16px">'+(i+1)+'打目</span>';
+    h+='<select onchange="shotClub('+i+')" style="font-size:13px;padding:3px 5px;border:0.5px solid var(--color-border-secondary);border-radius:5px;background:var(--color-background-primary);color:var(--color-text-primary)"><option value="">クラブ</option>'+selOpt+'</select>';
+    h+='<div style="display:flex;gap:3px">';
+    ['excellent','good','fair','bad'].forEach(function(rv){
+      var lbl={excellent:'◎',good:'○',fair:'△',bad:'✕'}[rv];
+      h+='<button class="res-btn'+(s.result===rv?' sel-'+rv:'')+'" onclick="shotRes('+i+',\''+rv+'\')">'+lbl+'</button>';
+    });
+    h+='</div><button onclick="delShot('+i+')" style="background:none;border:none;cursor:pointer;color:var(--color-text-danger);font-size:14px">×</button></div>';
+  });
+  document.getElementById('shot-list').innerHTML=h;
+}
+function addShot(){activeRound.data[shotHole].shots.push({club:'',result:null});renderShotList();}
+function shotClub(i){var sels=document.getElementById('shot-list').querySelectorAll('select');activeRound.data[shotHole].shots[i].club=sels[i].value;}
+function shotRes(i,rv){activeRound.data[shotHole].shots[i].result=rv;renderShotList();}
+function delShot(i){activeRound.data[shotHole].shots.splice(i,1);renderShotList();}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+load();
+</script>
